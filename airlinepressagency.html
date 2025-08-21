@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আন্তর্জাতিক বিষয়াবলি কুইজ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a202c, #2d3748);
+            min-height: 100vh;
+            font-family: 'Noto Serif Bengali', serif;
+            color: #e2e8f0;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 1rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+        .question {
+            margin-bottom: 1.5rem;
+        }
+        .option {
+            display: block;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .option:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .option input {
+            margin-right: 0.5rem;
+        }
+        .result-container {
+            display: none;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 0.5rem;
+        }
+        .correct {
+            background: #10b981 !important;
+            color: white;
+        }
+        .incorrect {
+            background: #ef4444 !important;
+            color: white;
+        }
+        h1, h2 {
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1 class="text-3xl font-bold text-center mb-6">আর্ন্তজাতিক বিষয়াবলি</h1>
+        <h2 class="text-xl text-center mb-4">টপিকস: বিমানসংস্থা, সংবাদসংস্থা, গোয়েন্দাসংস্থা, গেরিলা/বিদ্রোহী গোষ্ঠী</h2>
+        <div id="quiz">
+            </div>
+        <button onclick="submitQuiz()" class="mt-4 px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">কুইজ জমা দিন</button>
+        <div id="result" class="result-container">
+            <h2 class="text-2xl font-bold">আপনার স্কোর: <span id="score"></span>/50</h2>
+            <div id="correct-answers"></div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { question: "'TASS' কোন দেশের সংবাদ সংস্থা?", options: ["ফ্রান্স", "রাশিয়া", "জার্মানি", "চীন"], correct: 1 },
+            { question: "'মোসাদ' কোন দেশের গোয়েন্দা সংস্থা?", options: ["ইরান", "ইসরায়েল", "মিশর", "তুরস্ক"], correct: 1 },
+            { question: "কোন বিদ্রোহী গোষ্ঠীটি আফগানিস্তানের বর্তমান ক্ষমতাসীন দল?", options: ["আইএসআইএস", "আল-কায়েদা", "তালেবান", "বোকো হারাম"], correct: 2 },
+            { question: "'ক্যাথি প্যাসিফিক' কোন দেশের বিমান সংস্থা?", options: ["জাপান", "হংকং", "দক্ষিণ কোরিয়া", "সিঙ্গাপুর"], correct: 1 },
+            { question: "'আল জাজিরা' কোন দেশের সংবাদ সংস্থা?", options: ["সৌদি আরব", "কাতার", "সংযুক্ত আরব আমিরাত", "বাহরাইন"], correct: 1 },
+            { question: "পাকিস্তানের গোয়েন্দা সংস্থাটির নাম কী?", options: ["আইএসআই", "র", "এমআই৬", "এফএসবি"], correct: 0 },
+            { question: "কলম্বিয়ার গেরিলা গোষ্ঠী 'ফার্ক' কোন দেশের সাথে সম্পর্কিত?", options: ["পেরু", "ভেনেজুয়েলা", "ইকুয়েডর", "কলম্বিয়া"], correct: 3 },
+            { question: "'আল-শাবাব' কোন দেশের সাথে সম্পর্কিত একটি বিদ্রোহী গোষ্ঠী?", options: ["নাইজেরিয়া", "সোমালিয়া", "সুদান", "লিবিয়া"], correct: 1 },
+            { question: "'লুফথানসা' কোন দেশের বিমান সংস্থা?", options: ["সুইজারল্যান্ড", "অস্ট্রিয়া", "জার্মানি", "ফ্রান্স"], correct: 2 },
+            { question: "'শিনহুয়া' কোন দেশের সংবাদ সংস্থা?", options: ["জাপান", "উত্তর কোরিয়া", "চীন", "তাইওয়ান"], correct: 2 },
+            { question: "আমেরিকার প্রধান গোয়েন্দা সংস্থার নাম কী?", options: ["এফবিআই", "সিআইএ", "এনএসএ", "ডিআইএ"], correct: 1 },
+            { question: "'হিজবুল্লাহ' কোন দেশের একটি সশস্ত্র সংগঠন?", options: ["সিরিয়া", "লেবানন", "ইরাক", "ইরান"], correct: 1 },
+            { question: "'এমিরেটস' কোন দেশের বিমান সংস্থা?", options: ["কাতার", "সৌদি আরব", "সংযুক্ত আরব আমিরাত", "কুয়েত"], correct: 2 },
+            { question: "'এএফপি' (AFP) কোন দেশের সংবাদ সংস্থা?", options: ["জার্মানি", "ফ্রান্স", "বেলজিয়াম", "সুইজারল্যান্ড"], correct: 1 },
+            { question: "'এমআই৬' কোন দেশের গোয়েন্দা সংস্থা?", options: ["মার্কিন যুক্তরাষ্ট্র", "কানাডা", "যুক্তরাজ্য", "অস্ট্রেলিয়া"], correct: 2 },
+            { question: "আয়ারল্যান্ডের স্বাধীনতা সংগ্রামের সাথে সম্পর্কিত কোন গেরিলা গোষ্ঠী?", options: ["আইআরএ", "ইটিএ", "হামাস", "লিবারেটরস"], correct: 0 },
+            { question: "'এসএএস' কোন দেশের বিমান সংস্থা?", options: ["সুইডেন, নরওয়ে, ডেনমার্ক", "যুক্তরাজ্য", "আয়ারল্যান্ড", "নেদারল্যান্ডস"], correct: 0 },
+            { question: "'রয়টার্স' কোন দেশের সংবাদ সংস্থা?", options: ["ফ্রান্স", "যুক্তরাজ্য", "মার্কিন যুক্তরাষ্ট্র", "কানাডা"], correct: 1 },
+            { question: "'শিন বেত' কোন দেশের গোয়েন্দা সংস্থা?", options: ["ইসরায়েল", "মিশর", "জর্ডান", "লেবানন"], correct: 0 },
+            { question: "'হামাস' কোন অঞ্চলের একটি ইসলামী গোষ্ঠী?", options: ["পশ্চিম তীর", "গাজা উপত্যকা", "গোলান হাইটস", "জেরুজালেম"], correct: 1 },
+            { question: "'কাতার এয়ারওয়েজ' কোন দেশের বিমান সংস্থা?", options: ["সংযুক্ত আরব আমিরাত", "কাতার", "কুয়েত", "বাহরাইন"], correct: 1 },
+            { question: "'আনসা' কোন দেশের সংবাদ সংস্থা?", options: ["স্পেন", "পর্তুগাল", "ইতালি", "গ্রীস"], correct: 2 },
+            { question: "'এফএসবি' কোন দেশের গোয়েন্দা সংস্থা?", options: ["যুক্তরাজ্য", "জার্মানি", "রাশিয়া", "চীন"], correct: 2 },
+            { question: "'বোকো হারাম' কোন দেশের একটি বিদ্রোহী গোষ্ঠী?", options: ["নাইজেরিয়া", "সোমালিয়া", "লিবিয়া", "সুদান"], correct: 0 },
+            { question: "'টার্কিশ এয়ারলাইন্স' কোন দেশের বিমান সংস্থা?", options: ["তুর্কি", "গ্রীস", "আজারবাইজান", "সিরিয়া"], correct: 0 },
+            { question: "'কিয়োডো' কোন দেশের সংবাদ সংস্থা?", options: ["চীন", "দক্ষিণ কোরিয়া", "জাপান", "তাইওয়ান"], correct: 2 },
+            { question: "'র' (RAW) কোন দেশের গোয়েন্দা সংস্থা?", options: ["পাকিস্তান", "ভারত", "বাংলাদেশ", "শ্রীলঙ্কা"], correct: 1 },
+            { question: "'আল-কায়েদা' কোন দেশের সাথে সম্পর্কিত?", options: ["আফগানিস্তান", "সৌদি আরব", "ইয়েমেন", "সবগুলো"], correct: 3 },
+            { question: "'কোরিয়ান এয়ার' কোন দেশের বিমান সংস্থা?", options: ["উত্তর কোরিয়া", "দক্ষিণ কোরিয়া", "চীন", "জাপান"], correct: 1 },
+            { question: "'এনএসএ' কোন দেশের গোয়েন্দা সংস্থা?", options: ["যুক্তরাজ্য", "রাশিয়া", "মার্কিন যুক্তরাষ্ট্র", "কানাডা"], correct: 2 },
+            { question: "'আনসারুল ইসলাম' কোন দেশের একটি বিদ্রোহী গোষ্ঠী?", options: ["বাংলাদেশ", "পাকিস্তান", "ভারত", "আফগানিস্তান"], correct: 0 },
+            { question: "'এল আল' কোন দেশের বিমান সংস্থা?", options: ["ইসরায়েল", "জর্ডান", "মিশর", "তুরস্ক"], correct: 0 },
+            { question: "'পিপিআই' (PPI) কোন দেশের সংবাদ সংস্থা?", options: ["পাকিস্তান", "ভারত", "ইন্দোনেশিয়া", "মালয়েশিয়া"], correct: 0 },
+            { question: "'বিএনডি' কোন দেশের গোয়েন্দা সংস্থা?", options: ["ফ্রান্স", "জার্মানি", "সুইজারল্যান্ড", "অস্ট্রিয়া"], correct: 1 },
+            { question: "কোন গোষ্ঠীটি স্পেনের বিচ্ছিন্নতাবাদী গোষ্ঠী?", options: ["ইটিএ", "আইআরএ", "কুর্দ", "হামাস"], correct: 0 },
+            { question: "'এ্যারোফ্লোট' কোন দেশের বিমান সংস্থা?", options: ["ইউক্রেন", "বেলারুশ", "রাশিয়া", "পোল্যান্ড"], correct: 2 },
+            { question: "'ডয়েচে প্রেস এজেন্টুর' কোন দেশের সংবাদ সংস্থা?", options: ["ফ্রান্স", "জার্মানি", "সুইজারল্যান্ড", "অস্ট্রিয়া"], correct: 1 },
+            { question: "'ডিপার্টমেন্ট অফ স্টেট সিকিউরিটি' কোন দেশের গোয়েন্দা সংস্থা?", options: ["দক্ষিণ কোরিয়া", "চীন", "জাপান", "তাইওয়ান"], correct: 1 },
+            { question: "কোন গেরিলা গোষ্ঠীটি শ্রীলঙ্কার গৃহযুদ্ধের সাথে সম্পর্কিত?", options: ["এলটিটিই", "আইআরএ", "আল-শাবাব", "বোকো হারাম"], correct: 0 },
+            { question: "'সিঙ্গাপুর এয়ারলাইন্স' কোন দেশের বিমান সংস্থা?", options: ["মালয়েশিয়া", "ইন্দোনেশিয়া", "সিঙ্গাপুর", "ফিলিপাইন"], correct: 2 },
+            { question: "'এসপিএ' (SPA) কোন দেশের সংবাদ সংস্থা?", options: ["ওমান", "সৌদি আরব", "কাতার", "সংযুক্ত আরব আমিরাত"], correct: 1 },
+            { question: "'ডিরেক্টরেট জেনারেল ফর এক্সটার্নাল সিকিউরিটি' (DGSE) কোন দেশের গোয়েন্দা সংস্থা?", options: ["জার্মানি", "ফ্রান্স", "ইতালি", "স্পেন"], correct: 1 },
+            { question: "আফগানিস্তানের কোন বিদ্রোহী গোষ্ঠীর নাম থেকে এটি বোঝা যায় যে তারা 'জ্ঞানার্জন' করেছে?", options: ["আইএসআইএস", "আল-কায়েদা", "তালেবান", "হাক্কানি নেটওয়ার্ক"], correct: 2 },
+            { question: "'জেএএল' (JAL) কোন দেশের বিমান সংস্থা?", options: ["চীন", "জাপান", "দক্ষিণ কোরিয়া", "তাইওয়ান"], correct: 1 },
+            { question: "'ইউনাইটেড প্রেস ইন্টারন্যাশনাল' (UPI) কোন দেশের সংবাদ সংস্থা?", options: ["ফ্রান্স", "যুক্তরাজ্য", "মার্কিন যুক্তরাষ্ট্র", "কানাডা"], correct: 2 },
+            { question: "'সিকিউরিটি সার্ভিস' (MI5) কোন দেশের গোয়েন্দা সংস্থা?", options: ["মার্কিন যুক্তরাষ্ট্র", "যুক্তরাজ্য", "কানাডা", "অস্ট্রেলিয়া"], correct: 1 },
+            { question: "কোনটি ইয়েমেনের একটি বিদ্রোহী গোষ্ঠী?", options: ["আল-শাবাব", "আইএসআইএস", "আল-কায়েদা", "হুতি"], correct: 3 },
+            { question: "'ভিস্তারা' কোন দেশের বিমান সংস্থা?", options: ["ভারত", "মালয়েশিয়া", "সিঙ্গাপুর", "থাইল্যান্ড"], correct: 0 },
+            { question: "'আল-আহরাম' কোন দেশের সংবাদ সংস্থা?", options: ["লেবানন", "ইরাক", "মিশর", "সৌদি আরব"], correct: 2 },
+            { question: "কোন দেশের সামরিক গোয়েন্দা সংস্থার নাম 'ডিআইএ'?", options: ["রাশিয়া", "মার্কিন যুক্তরাষ্ট্র", "ফ্রান্স", "চীন"], correct: 1 }
+        ];
+
+        function loadQuiz() {
+            const quizDiv = document.getElementById('quiz');
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.innerHTML = `
+                    <h3 class="text-lg font-semibold mb-2">${index + 1}. ${q.question}</h3>
+                    ${q.options.map((option, i) => `
+                        <label class="option">
+                            <input type="radio" name="q${index}" value="${i}">
+                            ${option}
+                        </label>
+                    `).join('')}
+                `;
+                quizDiv.appendChild(questionDiv);
+            });
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            const resultDiv = document.getElementById('result');
+            const correctAnswersDiv = document.getElementById('correct-answers');
+            correctAnswersDiv.innerHTML = '';
+
+            questions.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                const questionDiv = document.getElementsByClassName('question')[index];
+                const options = questionDiv.getElementsByClassName('option');
+
+                if (selected && parseInt(selected.value) === q.correct) {
+                    score++;
+                    options[q.correct].classList.add('correct');
+                } else {
+                    if (selected) {
+                        options[parseInt(selected.value)].classList.add('incorrect');
+                    }
+                    options[q.correct].classList.add('correct');
+                }
+
+                const answerDiv = document.createElement('div');
+                answerDiv.innerHTML = `<p><strong>${index + 1}. ${q.question}</strong><br>সঠিক উত্তর: ${q.options[q.correct]}</p>`;
+                correctAnswersDiv.appendChild(answerDiv);
+            });
+
+            document.getElementById('score').textContent = score;
+            resultDiv.style.display = 'block';
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        loadQuiz();
+    </script>
+</body>
+</html>
